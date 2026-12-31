@@ -28,7 +28,10 @@ function newState(mode,level,date){
   let seed=Math.random()*1e9|0,n=36,adds=5;
   if(mode==='daily'){seed=+date.replace(/-/g,'');n=45}
   if(mode==='level'){seed=level*7919;n=Math.min(63,18+Math.floor(level/10));adds=level<200?5:level<400?4:3}
-  return{c:generate(seed,n),score:0,adds,mix:3,level,date};
+  if(mode==='expert'){n=54;adds=3}
+  if(mode==='zen'||mode==='relax')adds=99;
+  const mix=adds===99?99:mode==='expert'?1:3;
+  return{t:180,c:generate(seed,n),score:0,adds,mix,level,date};
 }
 const api={match,findMove,play,addRow,shuffle,generate,newState};
 if(typeof module!=='undefined')module.exports=api;else root.Game=api;

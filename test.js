@@ -11,5 +11,5 @@ const s={c:[1,9,5],score:0,adds:1,mix:1};
 a.equal(G.play(s,0,1),2);G.addRow(s);a.deepEqual(s.c,[0,0,5,5]);
 a.equal(G.play(s,2,3),162);a.deepEqual(s.c,[]);     // 2 + baris 10 + bersih 150
 a.deepEqual(G.newState('daily',1,'2027-01-01').c,G.newState('daily',1,'2027-01-01').c);
-for(let l=1;l<=500;l++)a(G.newState('level',l).c.every(v=>v>0&&v<10));
+for(let l=1;l<=1200;l++)a(G.newState('level',l).c.every(v=>v>0&&v<10));
 console.log('Semua tes lulus');

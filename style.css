@@ -7,9 +7,37 @@ main{max-width:460px;margin:auto;padding:12px;text-align:center}[hidden]{display
 button{font:inherit;min-height:46px;border:0;border-radius:14px;padding:8px 12px;background:var(--tile);color:var(--ink);box-shadow:0 3px 0 #0002}
 #home button{display:block;width:100%;margin:8px 0}button.big{background:var(--acc)!important;color:#fff!important;font-size:22px}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}#home .modes button{margin:0}
+#board.paused{visibility:hidden}
 #board{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:12px 0 150px}
 #board button{min-height:0;aspect-ratio:1;padding:0;border-radius:8px;font-size:clamp(18px,6vw,26px)}
 #board .off{opacity:.25;box-shadow:none}#board .sel{background:var(--sel);color:#4b1677}#board .hint{outline:3px solid var(--acc)}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
 #msg{position:fixed;bottom:122px;left:0;right:0;margin:0;pointer-events:none}
 @media(orientation:landscape) and (max-height:500px){main{max-width:380px}}
+body{background:linear-gradient(165deg,var(--bg),var(--bg2,#cfe6ff)) fixed;min-height:100vh}
+[data-theme=dark]{--bg2:#3a1c5c}[data-theme=classic]{--bg2:#dde4ec}
+[data-theme=ocean]{--bg:#c9f1ff;--bg2:#7cc4f5;--tile:#fff;--ink:#0b3d66;--acc:#0877b9}
+[data-theme=forest]{--bg:#e3f6d5;--bg2:#a9d99a;--tile:#fff;--ink:#1e4d2b;--acc:#2f7d3b}
+[data-theme=sakura]{--bg:#fff0f4;--bg2:#ffc2d4;--tile:#fff;--ink:#7a2444;--acc:#d6456f}
+[data-theme=galaxy]{--bg:#20104a;--bg2:#6a2c9c;--tile:#3b2275;--ink:#fff;--acc:#c04be0}
+[data-theme=golden]{--bg:#fff4c2;--bg2:#f5c85c;--tile:#fffdf2;--ink:#5a3b00;--acc:#a86b00}
+button{box-shadow:0 4px 0 #0003;border:2px solid #fff5}button:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
+#board button[data-v]:not(.off):not(.sel){color:#fff;text-shadow:0 2px 0 #0004;background:var(--n)}
+[data-v="1"]{--n:#e83e8c}[data-v="2"]{--n:#1f8fe0}[data-v="3"]{--n:#3b9e3f}[data-v="4"]{--n:#8a4fd6}[data-v="5"]{--n:#d96a00}[data-v="6"]{--n:#00949c}[data-v="7"]{--n:#d9443f}[data-v="8"]{--n:#5563d6}[data-v="9"]{--n:#a8327f}
+#home img{border-radius:32px;box-shadow:0 10px 24px #0004}
+#bubble{width:auto!important;margin:14px auto!important;background:#fff!important;color:#7a1560!important}
+#cheer{min-height:24px;margin-top:8px;font-size:18px}.row{display:block;width:100%;margin:8px 0}#bomb.on{background:var(--sel);color:#4b1677}
+textarea,input{width:100%;margin:6px 0;padding:10px;border-radius:12px;border:2px solid var(--acc);font:inherit;background:var(--tile);color:var(--ink)}a{color:var(--ink)}
+.modes{margin:12px 0}
+#home button[data-c]{color:#fff!important;text-shadow:0 2px 0 #0004;border:3px solid #fff9;border-radius:22px;background:linear-gradient(160deg,var(--a),var(--b))!important}
+#home button[data-i]::before{content:attr(data-i) " "}
+[data-c="0"]{--a:#f0468f;--b:#c2186a}[data-c="1"]{--a:#9b5cf0;--b:#6a2fc4}[data-c="2"]{--a:#239be8;--b:#1565c0}[data-c="3"]{--a:#2fae62;--b:#167a3e}[data-c="4"]{--a:#f08a12;--b:#c65a00}[data-c="5"]{--a:#10aaae;--b:#00767c}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal span{background:var(--tile);border-radius:8px;padding:4px 0}.cal .now{outline:3px solid var(--acc)}
+.ach{background:var(--tile);border-radius:12px;padding:10px;opacity:.55}.ach.got{opacity:1;border:2px solid var(--acc)}
+.bars{display:flex;align-items:flex-end;gap:6px}.bars div{flex:1}.bars i{display:block;background:var(--acc);border-radius:6px 6px 0 0}
+#board button{font-size:calc(clamp(18px,6vw,26px)*var(--fs,1))}
+#board[data-deco=star],#board[data-deco=flower]{border:5px dotted var(--acc);border-radius:14px;padding:4px}
+#board[data-deco=star]::before,#board[data-deco=star]::after{content:"⭐⭐⭐";grid-column:1/-1}
+#board[data-deco=flower]::before,#board[data-deco=flower]::after{content:"🌸🌸🌸";grid-column:1/-1}
+.card{background:var(--tile);border:3px dashed var(--acc);border-radius:14px;padding:12px;margin:8px 0}
