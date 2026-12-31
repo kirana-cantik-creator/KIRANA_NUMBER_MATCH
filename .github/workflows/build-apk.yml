@@ -1,0 +1,46 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Ekstrak ZIP ke Root']
+    types: [completed]
+jobs:
+  apk:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Siapkan proyek Capacitor
+        run: |
+          test -f index.html || { echo "index.html tidak ada di root"; exit 1; }
+          mkdir -p app/www
+          cp -r index.html style.css game.js ui.js extra.js progres.js manifest.json assets app/www/
+          cd app
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap init "Kirana Number Match" com.kiranacantik.numbermatch --web-dir www
+          npx cap add android
+      - name: Ikon, izin mikrofon, versi
+        run: |
+          res=app/android/app/src/main/res
+          rm -rf $res/mipmap-anydpi-v26
+          for f in $res/mipmap-*/ic_launcher*.png; do cp assets/icon-192.png "$f"; done
+          sed -i 's|</manifest>|<uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/></manifest>|' app/android/app/src/main/AndroidManifest.xml
+          v=$(grep -oP "VER='\K[^']+" extra.js)
+          sed -i "s/versionName \"1.0\"/versionName \"$v\"/;s/versionCode 1$/versionCode $GITHUB_RUN_NUMBER/" app/android/app/build.gradle
+      - name: Build
+        run: |
+          cd app && npx cap sync android && cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KiranaNumberMatch-APK
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
