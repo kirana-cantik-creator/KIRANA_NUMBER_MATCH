@@ -1,4 +1,5 @@
 const $=id=>document.getElementById(id),KEY='kirana-nm';
+let had=true;try{had=!!localStorage.getItem(KEY)}catch(e){}
 const fresh=()=>({theme2:1,v:1,games:{},best:0,level:1,matches:0,wins:0,daily:{},theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'pink',mute:false});
 let db=fresh();
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v===1)db={...db,...d}}catch(e){}
@@ -6,7 +7,7 @@ const TUT=[['Ketuk dua angka yang sama.',[5,5]],['Dua angka berjumlah 10 juga pa
 let step=0,paused=false,mode,s,sel=null,hint=[],history=[],audio;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 const today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
-function beep(f){if(db.mute)return;try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.12)}catch(e){}}
+function beep(f){if(db.mute)return;try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=.08*(db.vol??1);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.12)}catch(e){}}
 function home(){
   $('game').hidden=true;$('home').hidden=false;document.documentElement.dataset.theme=db.theme;
   $('mute').textContent=db.mute?'Suara: mati':'Suara: nyala';

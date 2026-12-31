@@ -41,3 +41,9 @@ textarea,input{width:100%;margin:6px 0;padding:10px;border-radius:12px;border:2p
 #board[data-deco=star]::before,#board[data-deco=star]::after{content:"⭐⭐⭐";grid-column:1/-1}
 #board[data-deco=flower]::before,#board[data-deco=flower]::after{content:"🌸🌸🌸";grid-column:1/-1}
 .card{background:var(--tile);border:3px dashed var(--acc);border-radius:14px;padding:12px;margin:8px 0}
+#board button{border-radius:var(--shape,8px)}
+main:not([hidden]){animation:in calc(.25s*var(--spd,1))}@keyframes in{from{opacity:0}}
+#board button.gone{animation:gone calc(.6s*var(--spd,1)) forwards;text-decoration:line-through}@keyframes gone{from{opacity:1;transform:scale(1.25);background:var(--sel);color:#4b1677}}
+#board button.gone::after{content:"✨";position:absolute}#board button{position:relative}
+.month{gap:1px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}

@@ -50,7 +50,7 @@ function setting(){open('Pengaturan',`<label>Ukuran angka<input type="range" id=
   $('sz').oninput=e=>{db.size=+e.target.value;save()};$('vb').onclick=()=>{db.vib=!db.vib;save();setting()};
   $('ex').onclick=()=>{$('bk').value=JSON.stringify(db);$('bk').select();msg('Salin teks ini dan simpan.')};
   $('im').onclick=()=>{try{const d=JSON.parse($('bk').value);if(!valid(d))throw 0;Object.assign(db,d);save();msg('Progres dipulihkan')}catch(e){msg('Teks backup tidak valid.')}};
-  let sure=false;$('rs').onclick=()=>{if(!sure){sure=true;$('rs').textContent='Ketuk lagi untuk menghapus semua progres';return}localStorage.removeItem(KEY);location.reload()}}
+  let sure=false;$('rs').onclick=()=>{if(!sure){sure=true;$('rs').textContent='Ketuk lagi untuk menghapus semua progres';return}indexedDB.deleteDatabase('knm');localStorage.removeItem(KEY);location.reload()}}
 add('Pengaturan','⚙️',setting,4);
 function supa(){const c=(()=>{try{return JSON.parse(read('knm-sb'))||{}}catch(e){return{}}})();
   open('Supabase',`<p>Jalankan supabase.sql di SQL Editor, lalu isi data di bawah. Pakai anon/publishable key, jangan service_role.</p><input id="su" placeholder="https://xxxx.supabase.co" value="${esc(c.u||'')}"><input id="sk" placeholder="Anon key" value="${esc(c.k||'')}"><input id="sn" maxlength="20" placeholder="Nama pemain" value="${esc(c.n||'')}"><input id="sc" placeholder="Kode backup rahasia (min. 12 karakter)" value="${esc(c.c||'')}"><button class="row" id="s1">Kirim skor</button><button class="row" id="s2">Peringkat semua</button><button class="row" id="s3">Peringkat hari ini</button><button class="row" id="s4">Backup ke cloud</button><button class="row" id="s5">Pulihkan dari cloud</button><div id="lb"></div>`);
@@ -69,3 +69,51 @@ function supa(){const c=(()=>{try{return JSON.parse(read('knm-sb'))||{}}catch(e)
   $('s4').onclick=run(async()=>{await api('rpc/knm_save',{p_code:code(),p_data:db});msg('Backup tersimpan')});
   $('s5').onclick=run(async()=>{const d=await api('rpc/knm_load',{p_code:code()});if(!valid(d))throw Error('Backup tidak ditemukan');Object.assign(db,d);save();msg('Progres dipulihkan')})}
 add('Supabase','☁️',supa,5);
+/* 6.0 */
+db.vol??=1;db.font??=0;db.shape??=0;db.spd??=1;db.mascot??=0;db.played??={};db.sum??=0;db.ended??=0;db.streak??=0;db.stars??=0;db.gift??='';db.online??={};
+const tone=list=>{if(db.mute||!audio)return;list.forEach((f,i)=>setTimeout(()=>beep(f),i*130))};
+const FONTS=[['Ceria','"Comic Sans MS",ui-rounded,system-ui'],['Rapi','system-ui,sans-serif'],['Buku','Georgia,serif'],['Digital','monospace']];
+const SHAPES=[['Membulat','8px'],['Lingkaran','50%'],['Kotak','2px'],['Daun','50% 6px']];
+const MASCOTS=['Gambar asli','Kirana ungu','Kirana biru','Gambar saya'];
+const chibi=c=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><path d="M30 190C20 80 50 20 100 20s80 60 70 170z" fill="${c}"/><ellipse cx="100" cy="98" rx="48" ry="46" fill="#ffd9bd"/><g fill="#4a2616"><circle cx="80" cy="96" r="9"/><circle cx="120" cy="96" r="9"/></g><g fill="#fff"><circle cx="83" cy="93" r="3"/><circle cx="123" cy="93" r="3"/></g><path d="M84 116q16 18 32 0z" fill="#c2405f"/></svg>`);
+const pic=$('home').querySelector('img'),ORI=pic.getAttribute('src');
+function style6(){const r=document.documentElement.style;document.body.style.fontFamily=FONTS[db.font][1];r.setProperty('--shape',SHAPES[db.shape][1]);r.setProperty('--spd',db.spd);
+  pic.src=db.mascot===1?chibi('#8a4fd6'):db.mascot===2?chibi('#1f8fe0'):db.mascot===3&&read('knm-mascot')||ORI}
+function gaya(){const pickRow=(t,key,list)=>`<h3>${t}</h3>`+list.map((n,i)=>`<button class="row" data-g="${key}" data-i2="${i}">${n}${db[key]===i?' (dipakai)':''}</button>`).join('');
+  open('Gaya & Suara',`<label>Volume<input type="range" id="vol" min="0" max="1" step="0.1" value="${db.vol}"></label><label>Lama animasi<input type="range" id="spd" min="0" max="2" step="0.5" value="${db.spd}"></label>`+pickRow('Font','font',FONTS.map(x=>x[0]))+pickRow('Bentuk kotak','shape',SHAPES.map(x=>x[0]))+pickRow('Maskot','mascot',MASCOTS)+'<label>Unggah gambar maskot<input type="file" id="mf" accept="image/*"></label>');
+  $('vol').oninput=e=>{db.vol=+e.target.value;if(mine)mine.volume=db.vol;save()};$('vol').onchange=()=>beep(700);$('spd').oninput=e=>{db.spd=+e.target.value;save();style6()};
+  panel.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{db[b.dataset.g]=+b.dataset.i2;save();style6();gaya()});
+  $('mf').onchange=async e=>{try{const im=await createImageBitmap(e.target.files[0]),c=document.createElement('canvas'),k=Math.min(1,320/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);if(!write('knm-mascot',c.toDataURL('image/png')))throw 0;db.mascot=3;save();style6();gaya()}catch(x){msg('Gambar tidak bisa dipakai.')}}}
+add('Gaya & Suara','✨',gaya,1);
+/* statistik, hadiah, bintang */
+const ns1=Game.newState;Game.newState=(m,l,d)=>{if(d){const g=db.games[m]?.s;if(g?.score){db.sum+=g.score;db.ended++;if(g.c.length)db.streak=0}db.played[m]=(db.played[m]||0)+1}return ns1(m,l,d)};
+const check1=check;let lost=false;check=function(){const w=db.wins,l=db.level;check1();
+  if(db.wins>w){const n=s.adds>=4?3:s.adds>=2?2:1;db.streak++;db.stars+=n;$('msg').textContent+=' '+'⭐'.repeat(n);tone(db.level>l?[523,659,784,1047]:[784,988,1175])}
+  const end=/selesai\.|Waktu habis/.test($('msg').textContent);if(end&&!lost)tone([392,330,262]);lost=end};
+const stat0=PAGES['Statistik'];PAGES['Statistik']=()=>{stat0();const fav=Object.entries(db.played).sort((a,b)=>b[1]-a[1])[0],m=[...Array(30)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-29+i);return db.log[dkey(d)]||0}),max=Math.max(1,...m);
+  $('pm').before(el(`<div><p>Total permainan ${Object.values(db.played).reduce((a,b)=>a+b,0)}<br>Rata-rata skor ${db.ended?Math.round(db.sum/db.ended):0}<br>Menang beruntun ${db.streak}<br>Bintang ${db.stars}<br>Mode favorit ${fav?fav[0]:'-'}</p><h3>30 hari terakhir</h3><div class="bars month">${m.map(v=>`<div><i style="height:${v/max*70}px"></i></div>`).join('')}</div></div>`))};
+if(db.gift!==dkey(new Date())){db.gift=dkey(new Date());db.coins+=25;bubble.textContent='Hadiah harian: 25 koin!';save()}
+/* animasi dan combo */
+const tap1=tap;let combo=0,when=0;tap=function(i){const old=[...s.c],n=db.matches;tap1(i);if(db.matches===n)return;
+  combo=Date.now()-when<5000?combo+1:1;when=Date.now();if(combo>1){$('cheer').textContent=`✨ Combo x${combo}!`;tone([880+combo*60])}
+  if(s.c.length===old.length)old.forEach((v,k)=>{if(v&&!s.c[k]){const b=$('board').children[k];b.textContent=v;b.classList.add('gone')}})};
+/* akun dan event online */
+let user=null;
+function akun(){let c={};try{c=JSON.parse(read('knm-sb'))||{}}catch(e){}
+  open('Akun Online',`<p>${user?'Masuk sebagai '+esc(user.email):'Login opsional. Isi dulu menu Supabase dan jalankan supabase-akun.sql.'}</p><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Kata sandi (min. 6)"><button class="row" id="in">Masuk</button><button class="row" id="reg">Daftar</button><button class="row" id="cu">Sinkron naik</button><button class="row" id="cd">Sinkron turun</button><button class="row" id="ev">Cek event online</button><div id="evs"></div>`);
+  const api=async(path,body,extra)=>{if(!c.u||!c.k)throw Error('Isi menu Supabase dulu');const r=await fetch(c.u+path,{method:body?'POST':'GET',headers:{apikey:c.k,Authorization:'Bearer '+(user?.token||c.k),'Content-Type':'application/json',...extra},body:body&&JSON.stringify(body)});const t=await r.text(),j=t?JSON.parse(t):null;if(!r.ok)throw Error(j?.msg||j?.message||j?.error_description||r.status);return j};
+  const run=f=>async()=>{try{await f()}catch(e){msg('Gagal: '+e.message)}},need=()=>{if(!user)throw Error('Masuk dulu')};
+  const cred=()=>({email:$('em').value.trim(),password:$('pw').value});
+  $('in').onclick=run(async()=>{const j=await api('/auth/v1/token?grant_type=password',cred());user={token:j.access_token,email:j.user.email};akun()});
+  $('reg').onclick=run(async()=>{await api('/auth/v1/signup',cred());msg('Terdaftar. Cek email bila diminta, lalu Masuk.')});
+  $('cu').onclick=run(async()=>{need();await api('/rest/v1/knm_profile',{data:db},{Prefer:'resolution=merge-duplicates'});msg('Progres tersimpan di akun')});
+  $('cd').onclick=run(async()=>{need();const d=(await api('/rest/v1/knm_profile?select=data'))[0]?.data;if(!valid(d))throw Error('Belum ada data');Object.assign(db,d);save();style6();msg('Progres dipulihkan')});
+  $('ev').onclick=run(async()=>{const day=dkey(new Date()),l=await api(`/rest/v1/knm_events?starts=lte.${day}&ends=gte.${day}`);$('evs').innerHTML='';
+    l.forEach(v=>{const o=db.online[v.id]??={from:db.matches,paid:false},p=Math.max(0,db.matches-o.from);if(!o.paid&&p>=v.goal){o.paid=true;db.coins+=Math.min(500,Math.max(0,+v.reward||0))}$('evs').append(el(`<div class="card">${esc(v.title)}<br>${Math.min(p,+v.goal)}/${+v.goal}, hadiah ${+v.reward} koin${o.paid?' ✅':''}</div>`))});save();if(!l.length)msg('Belum ada event online.')})}
+add('Akun Online','👤',akun,2);
+/* cadangan IndexedDB */
+const idb=fn=>{try{const q=indexedDB.open('knm');q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>{const d=q.result,t=d.transaction('s','readwrite');fn(t.objectStore('s'));t.oncomplete=()=>d.close()}}catch(e){}};
+const mirror=()=>idb(o=>o.put(JSON.stringify(db),'db'));
+if(!had)idb(o=>{const g=o.get('db');g.onsuccess=()=>{try{const d=JSON.parse(g.result);if(valid(d)){Object.assign(db,d);save();style6();home()}}catch(e){}mirror()}});else mirror();
+setInterval(mirror,30000);addEventListener('visibilitychange',mirror);
+style6();

@@ -1,4 +1,4 @@
-const VER='5.0';
+const VER='6.0';
 db.coins??=100;db.inv??={add:1,mix:1,bomb:1};db.note??='';db.owned??=['pink','dark','classic'];db.song??=0;
 db.greet??=['Assalamualaikum, ayo main bersama Kirana!','Semangat ya!','Kamu pintar!','Kamu hebat!'];
 if(!db.ver){db.theme='pink'}db.ver=VER;save();
@@ -10,13 +10,13 @@ const bubble=el('<button id="bubble"></button>'),cheer=el('<div id="cheer" aria-
 $('home').querySelector('img').after(bubble);$('board').before(cheer);
 const pick=()=>db.greet[Math.random()*db.greet.length|0]||'Semangat!';
 function say(t=pick()){bubble.textContent=t;if(db.mute)return;const v=read('knm-voice');
-  if(v)new Audio(v).play().catch(()=>{});else if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.pitch=1.4;speechSynthesis.speak(u)}}
+  if(v){const a=new Audio(v);a.volume=db.vol??1;a.play().catch(()=>{})}else if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.pitch=1.4;u.volume=db.vol??1;speechSynthesis.speak(u)}}
 bubble.onclick=()=>say();$('home').querySelector('img').onclick=()=>say();
 /* lagu */
 const SONGS=['Tanpa lagu','Taman Pelangi','Bintang Kecil Kirana','Sore Tenang'];
 const NOTES=[[],[523,659,784,659,698,880,784,0],[392,392,587,587,659,659,587,0],[330,0,392,0,440,392,330,0]];
 let beat=0,mine=null;
-setInterval(()=>{const n=NOTES[db.song]?.[beat++%8];if(!n||db.mute||document.hidden||mine||!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=n;g.gain.setValueAtTime(.05,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.35);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.36)},380);
+setInterval(()=>{const n=NOTES[db.song]?.[beat++%8];if(!n||db.mute||document.hidden||mine||!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=n;g.gain.setValueAtTime(.05*(db.vol??1)+.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.35);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.36)},380);
 addEventListener('pointerdown',()=>{try{audio=audio||new AudioContext();audio.resume()}catch(e){}});
 /* panel */
 const panel=el('<main id="panel" hidden></main>');document.body.append(panel);
@@ -32,7 +32,7 @@ const PAGES={
 'Tema & Lagu'(){open('Tema & Lagu',`<p>Koin: ${db.coins}</p>`+Object.entries(THEMES).map(([k,[n,p]])=>`<button class="row" data-t="${k}">${n}${db.theme===k?' (dipakai)':db.owned.includes(k)?'':', '+p+' koin'}</button>`).join('')+'<h3>Lagu</h3>'+SONGS.map((n,i)=>`<button class="row" data-s="${i}">${n}${db.song===i?' (dipakai)':''}</button>`).join('')+'<label>Putar lagu dari HP<input type="file" id="file" accept="audio/*"></label>');
   panel.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t;if(!db.owned.includes(k)){if(!buy(THEMES[k][1]))return;db.owned.push(k)}db.theme=k;document.documentElement.dataset.theme=k;save();PAGES['Tema & Lagu']()});
   panel.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{mine?.pause();mine=null;db.song=+b.dataset.s;save();PAGES['Tema & Lagu']()});
-  $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;mine?.pause();mine=new Audio(URL.createObjectURL(f));mine.loop=true;mine.play().catch(()=>msg('Lagu tidak bisa diputar.'))}},
+  $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;mine?.pause();mine=new Audio(URL.createObjectURL(f));mine.loop=true;mine.volume=db.vol??1;mine.play().catch(()=>msg('Lagu tidak bisa diputar.'))}},
 'Catatan Kirana'(){open('Catatan Kirana',`<textarea id="note" rows="14" placeholder="Tulis catatanmu di sini">${esc(db.note)}</textarea>`);$('note').oninput=e=>{db.note=e.target.value;save();msg('Tersimpan')}},
 'Sapaan'(){open('Sapaan Kirana',`<p>Satu sapaan per baris.</p><textarea id="gr" rows="7">${esc(db.greet.join('\n'))}</textarea><button class="row" id="rec">Rekam suara (5 detik)</button><button class="row" id="play">Dengarkan</button><button class="row" id="del">Hapus rekaman</button>`);
   $('gr').oninput=e=>{db.greet=e.target.value.split('\n').filter(x=>x.trim());save()};$('play').onclick=()=>say();$('del').onclick=()=>{write('knm-voice','');msg('Rekaman dihapus')};
@@ -42,7 +42,7 @@ const PAGES={
   const fail=e=>msg('Gagal: '+e.message+'. Sinkron tidak berjalan di pratinjau.');
   $('up').onclick=async()=>{try{const j=await api($('gid').value.trim()?'PATCH':'POST',JSON.stringify({description:'Kirana Number Match',public:false,files:{'kirana.json':{content:JSON.stringify(db)}}}));$('gid').value=j.id;write('knm-gist',j.id);msg('Progres terunggah')}catch(e){fail(e)}};
   $('down').onclick=async()=>{try{if(!$('gid').value.trim())throw Error('ID Gist kosong');const d=JSON.parse((await api('GET')).files['kirana.json'].content);if(d?.v!==1||!Array.isArray(d.greet)||!d.inv)throw Error('Data rusak');Object.assign(db,d);save();msg('Progres dipulihkan')}catch(e){fail(e)}}},
-'Info'(){open('Info Game',`<p>Kirana Number Match versi ${VER}</p><p>Dibuat oleh KIRANA CANTIK</p><p>Kritik dan saran: <a href="https://wa.me/6285604987866" target="_blank" rel="noopener">WhatsApp 085604987866</a></p><p>Baru di 5.0: mode penuh, event, koleksi, pengaturan, Supabase.</p>`)}};
+'Info'(){open('Info Game',`<p>Kirana Number Match versi ${VER}</p><p>Dibuat oleh KIRANA CANTIK</p><p>Kritik dan saran: <a href="https://wa.me/6285604987866" target="_blank" rel="noopener">WhatsApp 085604987866</a></p><p>Baru di 6.0: login, event online, volume, gaya, maskot, animasi.</p>`)}};
 Object.keys(PAGES).forEach(n=>{const b=el(`<button>${n}</button>`);b.onclick=()=>PAGES[n]();menu.append(b)});
 /* item, koin, tampilan */
 const bombBtn=el('<button id="bomb"></button>');$('restart').before(bombBtn);let bombing=false,seen=db.matches;
